@@ -1,65 +1,137 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { hoofdstukken } from "@/lib/hoofdstukken";
+import { getProgress } from "@/lib/progress";
+import ProgressBar from "@/components/ProgressBar";
+import { CheckCircle, BookOpen, ClipboardList, BarChart2 } from "lucide-react";
+
+const kleurMap = {
+  teal: "border-teal-200 hover:border-teal-400 bg-white",
+  cyan: "border-cyan-200 hover:border-cyan-400 bg-white",
+};
+
+const badgeMap = {
+  teal: "bg-teal-100 text-teal-700",
+  cyan: "bg-cyan-100 text-cyan-700",
+};
 
 export default function Home() {
+  const [gelezen, setGelezen] = useState<number[]>([]);
+
+  useEffect(() => {
+    setGelezen(getProgress().gelezen);
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-8">
+      {/* Hero */}
+      <div className="rounded-2xl bg-gradient-to-br from-slate-800 to-teal-900 text-white p-8">
+        <div className="text-4xl mb-3">⛵</div>
+        <h1 className="text-2xl font-bold mb-2">Driften in de Binnenvaart</h1>
+        <p className="text-slate-300 mb-4">
+          Leer waarom binnenvaartschepen gevoelig zijn voor wind, hoe je driften
+          herkent en wat je als schipper doet.
+        </p>
+        <div className="flex flex-wrap gap-3 text-sm">
+          <span className="bg-white/10 rounded-full px-3 py-1">
+            📚 8 hoofdstukken
+          </span>
+          <span className="bg-white/10 rounded-full px-3 py-1">
+            ⏱️ ±30 minuten
+          </span>
+          <span className="bg-white/10 rounded-full px-3 py-1">
+            🎓 MBO Binnenvaart
+          </span>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </div>
+
+      {/* Video */}
+      <div>
+        <h2 className="text-lg font-semibold text-slate-800 mb-3">
+          🎬 Introductievideo: Windstoten op het water
+        </h2>
+        <div className="relative w-full rounded-xl overflow-hidden shadow-md" style={{ paddingTop: "56.25%" }}>
+          <iframe
+            className="absolute inset-0 w-full h-full"
+            src="https://www.youtube.com/embed/a6V33U6woFo"
+            title="Windstoten op het water — driften van binnenvaartschepen"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
         </div>
-      </main>
+      </div>
+
+      {/* Progress */}
+      <ProgressBar />
+
+      {/* Hoofdstukken grid */}
+      <div>
+        <h2 className="text-lg font-semibold text-slate-800 mb-4">
+          📖 Hoofdstukken
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {hoofdstukken.map((h) => {
+            const gedaan = gelezen.includes(h.id);
+            return (
+              <Link
+                key={h.id}
+                href={`/hoofdstukken/${h.slug}`}
+                className={`relative rounded-xl border-2 p-4 transition-all hover:shadow-md ${kleurMap[h.kleur]}`}
+              >
+                {gedaan && (
+                  <CheckCircle className="absolute top-3 right-3 w-5 h-5 text-teal-500" />
+                )}
+                <div className="text-2xl mb-2">{h.emoji}</div>
+                <div
+                  className={`text-xs font-medium rounded-full px-2 py-0.5 inline-block mb-2 ${badgeMap[h.kleur]}`}
+                >
+                  Hoofdstuk {h.id} · {h.leertijd}
+                </div>
+                <h3 className="font-semibold text-slate-800 text-sm leading-tight mb-1">
+                  {h.titel}
+                </h3>
+                <p className="text-xs text-slate-500">{h.ondertitel}</p>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Actiebalk */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <Link
+          href="/quiz"
+          className="flex items-center gap-3 bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 transition-colors"
+        >
+          <ClipboardList className="w-6 h-6 text-teal-600 shrink-0" />
+          <div>
+            <p className="font-medium text-slate-800 text-sm">Eindquiz</p>
+            <p className="text-xs text-slate-500">5 vragen, test je kennis</p>
+          </div>
+        </Link>
+        <Link
+          href="/glossarium"
+          className="flex items-center gap-3 bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 transition-colors"
+        >
+          <BookOpen className="w-6 h-6 text-cyan-600 shrink-0" />
+          <div>
+            <p className="font-medium text-slate-800 text-sm">Glossarium</p>
+            <p className="text-xs text-slate-500">10 maritieme begrippen</p>
+          </div>
+        </Link>
+        <Link
+          href="/voortgang"
+          className="flex items-center gap-3 bg-white border border-slate-200 hover:border-teal-300 rounded-xl p-4 transition-colors"
+        >
+          <BarChart2 className="w-6 h-6 text-teal-600 shrink-0" />
+          <div>
+            <p className="font-medium text-slate-800 text-sm">Voortgang</p>
+            <p className="text-xs text-slate-500">Jouw voortgangsdashboard</p>
+          </div>
+        </Link>
+      </div>
     </div>
   );
 }
